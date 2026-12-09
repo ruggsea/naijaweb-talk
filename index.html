@@ -393,11 +393,12 @@ document.querySelectorAll('.slides > section').forEach((s, i) => {
   const NS='http://www.w3.org/2000/svg';
   const W=1330, TOP=62, BOT=438, BW=18;
   const TOTAL=4099520, PX=(BOT-TOP)/TOTAL;
-  const BLUE='#0000B2', GREY='#B9B9B2', MAGENTA='#F280FF', GOLD='#E8C000';
+  const BLUE='#0000B2', GREY='#BEBEB7', MAGENTA='#F280FF', GOLD='#E8C000';
+  const X=[40,400,700,990,1260];
   const host=document.getElementById('sankey');
   if(!host) return;
   const svg=document.createElementNS(NS,'svg');
-  svg.setAttribute('viewBox',`0 0 ${W} ${BOT+20}`);
+  svg.setAttribute('viewBox',`0 0 ${W} ${BOT+18}`);
   svg.setAttribute('role','img');
   host.appendChild(svg);
   const t=document.createElementNS(NS,'title');
@@ -410,15 +411,16 @@ document.querySelectorAll('.slides > section').forEach((s, i) => {
     const e=el('text',{x,y,'font-family':fam,'font-size':size,fill:fill||'#1C1C00'},parent);
     if(anchor)e.setAttribute('text-anchor',anchor);
     e.textContent=str;return e;}
+  const num=v=>v.toLocaleString('en-US').replace(/,/g,',');
   const mono='JetBrains Mono, monospace', sans='Inter, sans-serif', disp='Space Grotesk, sans-serif';
 
   function stage(x,v,frag,name,value,tokens,anchor){
     const g=el('g',{class:'node fragment','data-fragment-index':frag});
     el('rect',{x,y:TOP,width:BW,height:v*PX,fill:BLUE,rx:2},g);
     const lx = anchor==='end' ? x+BW : x;
-    label(g,lx,TOP-44,name,disp,15,'#3D3D2A',anchor);
-    label(g,lx,TOP-22,value,mono,16,null,anchor);
-    if(tokens)label(g,lx,TOP-4,tokens,sans,13,'#6B6B58',anchor);
+    label(g,lx,TOP-46,name,disp,15,'#3D3D2A',anchor);
+    label(g,lx,TOP-24,value,mono,16,null,anchor);
+    if(tokens)label(g,lx,TOP-6,tokens,sans,13,'#6B6B58',anchor);
     return g;
   }
   function band(x0,y0,h0,x1,y1,h1,fill,frag,opacity){
@@ -430,62 +432,71 @@ document.querySelectorAll('.slides > section').forEach((s, i) => {
     if(opacity)p.setAttribute('fill-opacity',opacity);
     return g;
   }
-  function outflow(x0,y0,h,xSink,text,value,frag){
-    band(x0+4,y0,h,xSink,y0+h*0.03,h*0.94,GREY,frag,0.75);
+  function removed(x0,y0,h,xSink,text,value,frag){
+    band(x0+4,y0,h,xSink,y0,h*0.94,GREY,frag,1);
     const g=el('g',{class:'node fragment','data-fragment-index':frag});
     const cy=y0+h/2;
-    label(g,xSink+12,cy+1,text,sans,14,'#3D3D2A');
-    label(g,xSink+12,cy+19,value,mono,14);
+    label(g,xSink+14,cy+5,text,sans,13,'#3D3D2A');
+    label(g,xSink+14,cy+5+16,'−'+num(value),mono,13);
     return g;
   }
 
   const kept1=1453761, kept2=660984, fw2=336298, rcr=58628, kept3=kept2+fw2+rcr, kept4=856317;
 
-  stage(40,TOTAL,0,'Common Crawl, 30 snapshots','4,099,520','7,459.0M tokens');
-  band(62,TOP,kept1*PX,376,TOP,kept1*PX,BLUE,0,0.30);
+  // stage 1
+  stage(X[0],TOTAL,0,'Common Crawl, 30 snapshots','4,099,520','7,459.0M tokens');
+
+  // 1 -> 2, removals as one tapered block with three labelled parts
+  band(X[0]+BW+4,TOP,kept1*PX,X[1]-4,TOP,kept1*PX,BLUE,1,0.5);
   {
-    // three removal streams, tapered, with the counts beside each
-    const streams=[['Wikipedia infrastructure',227279],
-                   ['machine translation',1210383],
-                   ['Gopher, stop words',1208097]];
-    const sink=196;
-    let y=TOP+kept1*PX;
-    for(const [name,v] of streams){
+    const sink=214, y0=TOP+kept1*PX;
+    const parts=[['Wikipedia',227279],['machine translation',1210383],['Gopher, stop words',1208097]];
+    let y=y0;
+    for(const [name,v] of parts){
       const h=v*PX;
-      band(62,y,h,sink,y,h*0.94,GREY,1,0.75);
+      band(X[0]+BW+4,y,h,sink,y,h*0.9,GREY,1,1);
       const g=el('g',{class:'node fragment','data-fragment-index':1});
       const cy=y+h/2;
-      label(g,sink+12,cy-4,name,sans,13,'#3D3D2A');
-      label(g,sink+12,cy+12,'−'+v.toLocaleString('en-US').replace(/,/g,','),mono,13);
+      label(g,sink+14,cy+4,name,sans,13,'#3D3D2A');
+      label(g,sink+14,cy+19,'−'+num(v),mono,13);
       y+=h;
     }
   }
-  stage(380,kept1,1,'after the rules','1,453,761','1,354.1M tokens');
+  stage(X[1],kept1,1,'after the rules','1,453,761','1,354.1M tokens');
 
-  band(402,TOP,kept2*PX,686,TOP,kept2*PX,BLUE,2,0.30);
-  outflow(398,TOP+kept2*PX,(kept1-kept2)*PX,690-104,'duplicates','−792,777',2);
-  stage(690,kept2,2,'unique','660,984','525.0M tokens');
+  // 2 -> 3
+  band(X[1]+BW+4,TOP,kept2*PX,X[2]-4,TOP,kept2*PX,BLUE,2,0.5);
+  removed(X[1]+BW,TOP+kept2*PX,(kept1-kept2)*PX,520,'duplicates',792777,2);
+  stage(X[2],kept2,2,'unique','660,984','525.0M tokens');
 
-  band(712,TOP,kept2*PX,976,TOP,kept2*PX,BLUE,3,0.30);
+  // 3 -> 4 with the two added sources rising
+  band(X[2]+BW+4,TOP,kept2*PX,X[3]-4,TOP,kept2*PX,BLUE,3,0.5);
   {
-    const y0=TOP+kept2*PX+(kept1-kept2)*PX+56, h=Math.max(fw2*PX,6);
-    band(800,y0,h,976,TOP+kept2*PX,h,MAGENTA,3,0.55);
+    const h=Math.max(fw2*PX,7), y0=TOP+kept2*PX+(kept1-kept2)*PX+40;
+    band(820,y0,h,X[3]-4,TOP+kept2*PX,h,MAGENTA,3,0.55);
     const g=el('g',{class:'node fragment','data-fragment-index':3});
-    label(g,788,y0+h/2+4,'FineWeb-2, not in our pool',sans,14,'#3D3D2A','end');
-    label(g,788,y0+h/2+22,'336,298',mono,14,null,'end');
+    label(g,808,y0-12,'FineWeb-2, not in our pool',sans,13,'#3D3D2A','end');
+    label(g,808,y0-12+16,'336,298',mono,13,null,'end');
   }
   {
-    const y0=TOP+kept2*PX+(kept1-kept2)*PX+150, h=Math.max(rcr*PX,4);
-    band(800,y0,h,976,TOP+kept2*PX+fw2*PX,4,GOLD,3);
+    const y0=TOP+kept2*PX+(kept1-kept2)*PX+132;
+    band(820,y0,5,X[3]-4,TOP+kept2*PX+fw2*PX,5,GOLD,3);
     const g=el('g',{class:'node fragment','data-fragment-index':3});
-    label(g,788,y0+h/2+4,'re-crawl, 133 sites',sans,14,'#3D3D2A','end');
-    label(g,788,y0+h/2+22,'58,628',mono,14,null,'end');
+    label(g,808,y0-12,'re-crawl, 133 sites',sans,13,'#3D3D2A','end');
+    label(g,808,y0-12+16,'58,628',mono,13,null,'end');
   }
-  stage(980,kept3,3,'+ re-crawl, + FineWeb-2','1,055,910',null);
+  stage(X[3],kept3,3,'+ re-crawl, + FineWeb-2','1,055,910',null);
 
-  band(1002,TOP,kept4*PX,1246,TOP,kept4*PX,BLUE,4,0.30);
-  outflow(998,TOP+kept4*PX,(kept3-kept4)*PX,1050,'classifier, duplicates','−199,593',4);
-  stage(1250,kept4,4,'p > 0.5','856,317','527.4M tokens','end');
+  // 4 -> 5
+  band(X[3]+BW+4,TOP,kept4*PX,X[4]-4,TOP,kept4*PX,BLUE,4,0.5);
+  {
+    const h=(kept3-kept4)*PX, y0=TOP+kept4*PX, sink=1104;
+    band(X[3]+BW+4,y0,h,sink,y0,h*0.9,GREY,4,1);
+    const g=el('g',{class:'node fragment','data-fragment-index':4});
+    label(g,sink+14,y0+h/2+4,'classifier, duplicates',sans,13,'#3D3D2A');
+    label(g,sink+14,y0+h/2+19,'−'+num(kept3-kept4),mono,13);
+  }
+  stage(X[4],kept4,4,'p > 0.5','856,317','527.4M tokens','end');
 })();
 
 Reveal.initialize({
