@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NaijaWeb — what a web corpus for Hausa, Igbo and Yorùbá is actually made of</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vendor/reveal/reveal.css">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<style>
+:root{
+  --paper:#F7F2E4; --slip:#FCF8EC; --ink:#1A1815; --faded:#6E6A5E;
+  --rule:#D3C9B2; --red:#9E3B2C; --blue:#1F77B4; --grey:#8F8A7E;
+  --serif:'Gentium Book Plus',Georgia,'Times New Roman',serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+@page{size:1600px 900px;margin:0}
+html,body{background:var(--paper)}
+.reveal{font-family:var(--serif);color:var(--ink)}
+.reveal .slides{text-align:left}
+.reveal .slides>section{
+  width:1600px;height:900px;padding:0;overflow:hidden;background:var(--paper);
+  counter-increment:sl;position:relative;
+}
+.reveal .slides>section>div.wrap{position:absolute;inset:0}
+.reveal .slides{counter-reset:sl}
+.wrap{position:relative;height:100%;display:flex;flex-direction:column;
+  padding:50px 78px 62px}
+
+/* running head, folio, citation */
+.head{font:13px/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;
+  color:var(--faded);margin-bottom:34px;display:flex;gap:18px;align-items:baseline}
+.head .seg{color:var(--ink)}
+.folio{position:absolute;right:78px;bottom:26px;font:13px var(--mono);color:var(--faded)}
+.cite{position:absolute;left:78px;bottom:26px;right:260px;
+  font:13px/1.35 var(--mono);color:var(--faded)}
+
+/* type */
+.reveal h1,.reveal h2{font-family:var(--serif);font-weight:400;letter-spacing:-.005em;
+  text-transform:none;color:var(--ink);margin:0;text-wrap:balance}
+.reveal h1{font-size:66px;line-height:1.06;max-width:16em}
+.reveal h2{font-size:40px;line-height:1.16;max-width:21em;margin-bottom:30px}
+.reveal h3{font-family:var(--serif);font-size:26px;font-weight:400;margin:0 0 10px}
+.reveal p,.reveal li{font-size:24px;line-height:1.5;color:var(--ink);margin:0 0 14px}
+.lead{font-size:27px;line-height:1.44;max-width:24em}
+.small{font-size:20px;color:var(--faded);line-height:1.45}
+.mono{font-family:var(--mono);font-size:15px;letter-spacing:.04em}
+.kicker{font:13px/1 var(--mono);letter-spacing:.17em;text-transform:uppercase;color:var(--red)}
+.em{color:var(--red)}
+.ital{font-style:italic}
+
+/* stage */
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;
+  justify-content:center;align-items:stretch}
+.stage.top{justify-content:flex-start}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px;flex:1;min-height:0;align-content:start}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+
+/* objects */
+.paper{background:#fff;padding:7px;border:1px solid rgba(26,24,21,.55);
+  box-shadow:9px 11px 0 rgba(26,24,21,.09)}
+.paper img{display:block;width:100%;height:auto}
+.figure{background:#fff;margin:0 auto;padding:10px;border:1px solid rgba(26,24,21,.45);
+  box-shadow:9px 11px 0 rgba(26,24,21,.08);min-height:0;max-height:100%;
+  display:flex;align-items:center;justify-content:center}
+.figure img{display:block;max-height:560px;max-width:100%;width:auto;height:auto;object-fit:contain}
+.cap{font:italic 18px/1.4 var(--serif);color:var(--faded);margin-top:16px;max-width:52em;hyphens:none}
+
+/* tables */
+table.st{width:100%;border-collapse:collapse}
+table.st th{font:13px/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;
+  color:var(--faded);text-align:left;padding:0 14px 10px 0;border-bottom:1px solid var(--ink);font-weight:400}
+table.st th.r,table.st td.r{text-align:right}
+table.st td{font-size:22px;padding:12px 16px 12px 0;border-bottom:1px solid var(--rule);vertical-align:baseline}
+table.st td.mono{font:17px var(--mono);letter-spacing:0;font-variant-numeric:tabular-nums}
+table.st td.r{font-variant-numeric:tabular-nums}
+table.st td+td,table.st th+th{padding-left:26px}
+table.st tr.total td{border-top:1px solid var(--ink);font-weight:400}
+table.st tr.ours td{color:var(--ink)}
+table.st tr.ours td:first-child{font-style:italic}
+table.st tr.dim td{color:var(--faded)}
+table.st td.win{font-weight:600}
+
+/* lists */
+ul.plain{list-style:none;padding:0;margin:0}
+ul.plain li{font-size:22px;line-height:1.42;padding-left:26px;position:relative;margin-bottom:16px}
+ul.plain li::before{content:'—';position:absolute;left:0;color:var(--faded)}
+ul.sites{list-style:none;padding:0;margin:0;font:17px/1.9 var(--mono);color:var(--ink)}
+ul.sites li{padding:0;margin:0}
+ul.sites .pct{color:var(--faded);margin-left:10px}
+.quote{font-style:italic;font-size:30px;line-height:1.4;max-width:24em}
+
+/* numbers */
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;align-items:start}
+.stat .n{font-size:62px;line-height:1;letter-spacing:-.02em}
+.stat .l{font:14px/1.45 var(--mono);color:var(--faded);margin-top:14px;max-width:15em}
+
+/* dark */
+section.dark{background:var(--ink)!important;color:var(--paper)}
+section.dark h1,section.dark h2,section.dark .lead{color:var(--paper)}
+section.dark .head,section.dark .cite,section.dark .folio,section.dark .small{color:#A8A294}
+section.dark .head .seg{color:var(--paper)}
+section.dark .kicker{color:#D98B6F}
+
+.reveal .controls,.reveal .progress{display:none}
+.reveal .slide-number{display:none}
+
+/* print: fixed page, no animation, fragments final */
+@media print{
+  .anim{animation:none!important}
+  .reveal .pdf-page{overflow:hidden}
+  .reveal .pdf-page>section{height:900px!important;max-height:900px;overflow:hidden}
+}
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- 1 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">NaijaWeb</span><span>Hausa · Igbo · Yorùbá</span></div>
+  <div class="stage">
+    <div class="kicker" style="margin-bottom:26px">Web corpus · pretraining · University of Graz</div>
+    <h1>What a web corpus for Hausa, Igbo and Yorùbá is actually made of.</h1>
+    <p class="small" style="margin-top:44px;max-width:34em">Ruggero Lazzaroni, Olaniyi Moluga, Jana Lasser · 10 December 2026</p>
+  </div>
+</div>
+<aside class="notes">Say: this talk is about one decision, which pages count as Hausa, Igbo or Yorùbá text. Say the number up front: 856,317 documents, 527.4M tokens, three languages. Do not read the title aloud.</aside>
+</section>
+
+<!-- 2 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">1</span><span>The gap</span></div>
+  <h2>Three languages, a quarter of a billion people, little clean text to train on.</h2>
+  <div class="stage">
+    <div style="display:grid;grid-template-columns:540px 1fr;gap:70px;align-items:start">
+      <div style="font-size:86px;line-height:1.32">Hausa<br>Igbo<br>Yorùbá</div>
+      <div>
+        <p class="lead" style="max-width:20em">Nigeria has 237.5 million people. These are its three largest languages after English, and all three are low-resource for language technology.</p>
+        <p class="small" style="margin-top:30px;max-width:22em">What exists for them is web text, and web text is not a neutral sample of a language.</p>
+      </div>
+    </div>
+  </div>
+  <div class="cite">World Bank SP.POP.TOTL (2025); Eberhard, Simons &amp; Fennig (2024); Joshi et al. (2020).</div>
+</div>
+<aside class="notes">Nigeria population 237,527,782, World Bank 2025, typed by hand from the API. Speaker counts are only "tens of millions" in the paper; I did not have per-language figures I could check, so do not give one. Joshi et al. 2020 is the low-resource classification. Likely question: "how much text is there really?" Answer with slide 3.</aside>
+</section>
+
+<!-- 3 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">1</span><span>The gap</span></div>
+  <h2>Five corpora already cover these languages; the largest is 5 % bigger than ours.</h2>
+  <div class="stage">
+    <table class="st">
+      <tr><th>Corpus</th><th class="r">Million tokens, one tokenizer</th><th class="r">Hausa</th><th class="r">Igbo</th><th class="r">Yorùbá</th></tr>
+      <tr class="dim"><td>MADLAD-400, noisy</td><td class="r">739.3</td><td class="r">44.1%</td><td class="r">37.9%</td><td class="r">17.9%</td></tr>
+      <tr class="dim"><td>FineWeb-2</td><td class="r">491.9</td><td class="r">64.9%</td><td class="r">19.3%</td><td class="r">15.8%</td></tr>
+      <tr class="ours"><td>NaijaWeb, ours</td><td class="r">705.2</td><td class="r">75.0%</td><td class="r">15.0%</td><td class="r">10.0%</td></tr>
+      <tr class="dim"><td>HPLT 2.0, cleaned</td><td class="r">292.6</td><td class="r">59.5%</td><td class="r">18.8%</td><td class="r">21.7%</td></tr>
+      <tr class="dim"><td>MADLAD-400, clean</td><td class="r">292.4</td><td class="r">50.6%</td><td class="r">24.7%</td><td class="r">24.7%</td></tr>
+      <tr class="dim"><td>WURA</td><td class="r">290.4</td><td class="r">66.6%</td><td class="r">16.5%</td><td class="r">16.9%</td></tr>
+    </table>
+    <p class="cap">Every corpus put through our tokenizer and our MinHash deduplication, so the column compares like with like. MADLAD-400 noisy is the unfiltered split.</p>
+  </div>
+  <div class="cite">Table 1, paper; results/official/bin_bytes.json.</div>
+</div>
+<aside class="notes">The point: we did not win by finding more text. MADLAD-400 noisy has 739M tokens against our 705M, FineWeb-2 has 492M. At the same token budget (slide 13) all six are equal, so any difference in loss is content. Shares are per-corpus language mix, and they are not equal: this is a caveat, the training sets are cut to the same total but not to the same per-language mix.</aside>
+</section>
+
+<!-- 4 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">2</span><span>What is in them</span></div>
+  <h2>In FineWeb-2 and HPLT, the Igbo and Yorùbá web is a foreign gadget blog.</h2>
+  <div class="stage top">
+    <div class="two">
+      <div>
+        <h3 style="color:var(--faded);font:13px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;margin-bottom:16px">FineWeb-2 · Igbo · share of tokens</h3>
+        <ul class="sites">
+          <li>ig.martech.zone <span class="pct">4.2</span></li>
+          <li>jw.org <span class="pct">4.1</span></li>
+          <li>androidsis.com <span class="pct">3.9</span></li>
+          <li>lifebogger.com <span class="pct">3.4</span></li>
+          <li>ig.cyclecopenhagen.dk <span class="pct">2.6</span></li>
+          <li>ig.eturbonews.com <span class="pct">2.4</span></li>
+          <li>electrikagid.ru <span class="pct">2.0</span></li>
+          <li>actualidadgadget.com <span class="pct">1.8</span></li>
+          <li>actualidadviajes.com <span class="pct">1.7</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="color:var(--faded);font:13px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;margin-bottom:16px">HPLT 2.0 · Yorùbá · share of tokens</h3>
+        <ul class="sites">
+          <li>yo.vessoft.com <span class="pct">4.6</span></li>
+          <li>jw.org <span class="pct">3.5</span></li>
+          <li>alaroye.org <span class="pct">3.0</span></li>
+          <li>yo.millionmakers.com <span class="pct">2.0</span></li>
+          <li>scribd.com <span class="pct">1.9</span></li>
+          <li>pdffox.com <span class="pct">1.7</span></li>
+          <li>blog.desdelinux.net <span class="pct">1.7</span></li>
+          <li>creativosonline.org <span class="pct">1.7</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="cite">results/official/corpus_profile.md, from the training sets of Table 3.</div>
+</div>
+<aside class="notes">Read the domain list slowly, two or three names only. Spanish sites: androidsis, actualidadgadget, actualidadviajes, blog.desdelinux, creativosonline. Chinese: martech.zone, wondershare. Russian: vessoft, electrikagid. The ig./yo. subdomain is a machine-translated copy. alaroye.org and jw.org are genuine Yorùbá (a newspaper and the Jehovah's Witnesses), which is why rule-based removal needed a keep list, slide 5. Likely question: "how do you know martech.zone is a machine translation and not a Nigerian site?" Answer: the base domain is a global gadget site that publishes in many languages; the rule is checked by hand per host.</aside>
+</section>
+
+<!-- 5 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">2</span><span>What is in them</span></div>
+  <h2>One source text, three language paths, none of them written by a speaker.</h2>
+  <div class="stage">
+    <svg viewBox="0 0 1330 470" style="width:100%;height:auto" aria-label="diagram: one foreign site publishes translated copies under three language paths">
+      <g font-family="Gentium Book Plus, serif" fill="#1A1815">
+        <rect x="0" y="150" width="330" height="170" fill="#FCF8EC" stroke="#1A1815" stroke-width="1.4"/>
+        <text x="26" y="196" font-size="26">androidsis.com</text>
+        <text x="26" y="232" font-size="19" fill="#6E6A5E">a Spanish Android review site</text>
+        <text x="26" y="262" font-size="19" fill="#6E6A5E">written in Spanish, once</text>
+        <text x="26" y="300" font-size="15" font-family="JetBrains Mono, monospace" fill="#9E3B2C">a translation plugin</text>
+
+        <rect x="880" y="20" width="450" height="104" fill="#fff" stroke="#1A1815" stroke-width="1.2"/>
+        <text x="908" y="66" font-size="24" font-family="JetBrains Mono, monospace">ig.androidsis.com</text>
+        <text x="908" y="100" font-size="18" fill="#6E6A5E">in FineWeb-2's Igbo top ten</text>
+
+        <rect x="880" y="183" width="450" height="104" fill="#fff" stroke="#1A1815" stroke-width="1.2"/>
+        <text x="908" y="229" font-size="24" font-family="JetBrains Mono, monospace">yo.androidsis.com</text>
+        <text x="908" y="263" font-size="18" fill="#6E6A5E">the same text, in Yorùbá</text>
+
+        <rect x="880" y="346" width="450" height="104" fill="#fff" stroke="#1A1815" stroke-width="1.2"/>
+        <text x="908" y="392" font-size="24" font-family="JetBrains Mono, monospace">ha.androidsis.com</text>
+        <text x="908" y="426" font-size="18" fill="#6E6A5E">the same text, in Hausa</text>
+
+        <path d="M330 235 C 560 235 640 72 878 72" fill="none" stroke="#1F77B4" stroke-width="2.2"/>
+        <path d="M330 235 L 878 235" fill="none" stroke="#1F77B4" stroke-width="2.2"/>
+        <path d="M330 235 C 560 235 640 398 878 398" fill="none" stroke="#1F77B4" stroke-width="2.2"/>
+        <polygon points="878,72 862,66 862,78" fill="#1F77B4"/>
+        <polygon points="878,235 862,229 862,241" fill="#1F77B4"/>
+        <polygon points="878,398 862,392 862,404" fill="#1F77B4"/>
+      </g>
+    </svg>
+  </div>
+  <div class="cite">scripts/path_mt_hosts.tsv; construction.tex, §3.</div>
+</div>
+<aside class="notes">The path form (/ig/, /yo/, /ha/) and the subdomain form are the same trick. 634 hosts had the path pattern; 33 were real publishers (rfi.fr, ha.rfi.fr, parstoday.com) and were kept by hand. Say plainly: the recognisable pattern is what makes this removable at all; a classifier trained on "does this read well" keeps it, because translated prose reads well.</aside>
+</section>
+
+<!-- 6 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">2</span><span>What is in them</span></div>
+  <h2>The two URL rules removed 29.5 % of the pages the language ID kept.</h2>
+  <div class="stage">
+    <table class="st" style="width:100%">
+      <tr><th>Rule, in the order it is applied</th><th class="r">Pages removed</th><th>What it catches</th></tr>
+      <tr><td>Wikipedia infrastructure</td><td class="r">227,279</td><td class="small">Special: pages, Talk: pages, redlink stubs</td></tr>
+      <tr><td>machine translation, subdomain</td><td class="r">643,759</td><td class="small">ha. / ig. / yo. subdomains of foreign hosts, reviewed by hand</td></tr>
+      <tr><td>machine translation, path</td><td class="r">566,624</td><td class="small">/ha/ /ig/ /yo/ paths on 634 hosts, 33 kept after review</td></tr>
+      <tr><td>Gopher quality</td><td class="r">798,483</td><td class="small">word count, word length, symbol lines</td></tr>
+      <tr><td>Gopher repetition</td><td class="r">382,677</td><td class="small">duplicate lines, paragraphs, n-grams</td></tr>
+      <tr><td>too few stop words</td><td class="r">26,937</td><td class="small">WURA's rule; no Igbo list existed</td></tr>
+      <tr class="total"><td>1,210,383 pages matched by the two machine-translation rules</td><td class="r">29.5%</td><td class="small">and 1,453,761 pages survive every rule</td></tr>
+    </table>
+  </div>
+  <div class="cite">Table A.1, gen/tab_funnel.tex; GlotLID v3 at p &#8805; 0.3.</div>
+</div>
+<aside class="notes">The 29.5% is (643,759+566,624)/4,099,520. Counts are first-rule-fires, so they are exact for what each rule took, not an estimate of all machine translation in the crawl. The 4,099,520 is what GlotLID placed in one of the three languages at p&gt;=0.3.</aside>
+</section>
+
+<!-- 7 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">3</span><span>What we built</span></div>
+  <div class="stage">
+    <div style="display:flex;gap:70px;align-items:center;width:100%">
+      <div class="paper" style="width:660px;flex:0 0 auto"><img src="assets/fig/paper-p1.png" alt="page one of the NaijaWeb paper: title, authors, abstract"></div>
+      <div style="padding-top:0">
+        <h2 style="font-size:40px;max-width:12em">Every number in this talk is in the paper, or in the file the paper cites.</h2>
+        <p class="small" style="margin-top:34px">AfriLang AI 2026 · PMLR volume 314</p>
+      </div>
+    </div>
+  </div>
+  <div class="cite">Lazzaroni, Moluga &amp; Lasser, NaijaWeb, AfriLang AI 2026.</div>
+</div>
+<aside class="notes">Let them read for four seconds, then move on. Do not summarise the abstract; the funnel on the next slide is the abstract with numbers in it.</aside>
+</section>
+
+<!-- 8 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">3</span><span>What we built</span></div>
+  <h2>Four million pages become 856,317 documents and 527.4M tokens.</h2>
+  <div class="stage">
+    <div class="figure" style="width:1220px"><img src="assets/fig/pipeline.png" alt="funnel: 4,099,520 pages, 1,453,761 after filters, 660,984 after deduplication, 856,317 released"></div>
+  </div>
+  <div class="cite">Figure 1, paper; per-language counts in Table A.1.</div>
+</div>
+<aside class="notes">Walk the bar left to right in one breath: 4,099,520 pages, 1,453,761 after the rules, 660,984 after deduplication across snapshots, then re-crawl and FineWeb-2 fold back in, and the classifier leaves 856,317. The grey -792,777 is the deduplication, which is the largest single removal after the filters; slide 15 measures what it buys.</aside>
+</section>
+
+<!-- 9 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">3</span><span>What we built</span></div>
+  <h2>Two thirds of the release is Common Crawl, and Hausa is three quarters of it.</h2>
+  <div class="stage top">
+    <div class="two" style="align-items:start">
+      <div>
+        <table class="st">
+          <tr><th>Source</th><th class="r">Share of tokens</th></tr>
+          <tr><td>Common Crawl, 30 snapshots</td><td class="r">67.7%</td></tr>
+          <tr><td>re-crawl of 133 Nigerian sites</td><td class="r">4.1%</td></tr>
+          <tr><td>FineWeb-2 documents we lacked</td><td class="r">28.2%</td></tr>
+        </table>
+        <table class="st" style="margin-top:34px">
+          <tr><th>Language</th><th class="r">Documents</th><th class="r">Million tokens</th></tr>
+          <tr><td>Hausa</td><td class="r">716,639</td><td class="r">395.4</td></tr>
+          <tr><td>Igbo</td><td class="r">76,842</td><td class="r">79.4</td></tr>
+          <tr><td>Yorùbá</td><td class="r">62,836</td><td class="r">52.6</td></tr>
+          <tr class="total"><td>total</td><td class="r">856,317</td><td class="r">527.4</td></tr>
+        </table>
+      </div>
+      <div>
+        <p class="lead">4,258 sites, no site cap, no language quota. The selection is one classifier threshold, p &gt; 0.5.</p>
+        <p class="small" style="margin-top:28px">The corpus is private until the paper is accepted. The classifier is released with it.</p>
+      </div>
+    </div>
+  </div>
+  <div class="cite">Tables A.2 and A.3, paper; results/official/builds/release_sizes.log.</div>
+</div>
+<aside class="notes">The imbalance is real and it is the main limitation: Hausa is 75% of the tokens. Igbo is thin on the web outside Wikipedia (slide 19). No site cap on purpose: capping Igbo Wikipedia would halve Igbo, which would be a recipe change, not a cleaning step.</aside>
+</section>
+
+<!-- 10 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">4</span><span>The humans</span></div>
+  <h2>Three paid annotators per language, four keys, no key for machine translation.</h2>
+  <div class="stage">
+    <div style="display:flex;gap:60px;align-items:flex-start;width:100%">
+      <div style="width:700px;flex:0 0 auto">
+        <div class="figure"><img src="assets/fig/annotator.png" alt="the annotation tool showing one Hausa document"></div>
+        <p class="cap" style="margin-top:16px">The tool, on a real Hausa page: the document, the counter, no URL.</p>
+      </div>
+      <div>
+        <table class="st" style="width:100%">
+          <tr><th>the four keys</th><th></th></tr>
+          <tr><td>1 &nbsp;right language, good quality</td><td class="small">keep</td></tr>
+          <tr><td>2 &nbsp;right language, bad quality</td><td class="small">boilerplate, broken text</td></tr>
+          <tr><td>3 &nbsp;wrong language</td><td class="small">another language, or mostly English</td></tr>
+          <tr><td>4 &nbsp;not language</td><td class="small">gibberish, code, broken encoding</td></tr>
+        </table>
+        <p class="small" style="margin-top:26px;max-width:22em">Each passed a quiz before labelling. The URL is never shown to the rater.</p>
+        <p class="small" style="margin-top:14px;max-width:22em">5,226 labels on 2,892 documents in total. Fluent translated text reads as key 1.</p>
+      </div>
+    </div>
+  </div>
+  <div class="cite">§4 and Appendix E, paper; annotate/CODEBOOK.md; results/official/audit.md.</div>
+</div>
+<aside class="notes">The screenshot is the real tool (paper/figures/annotation_ui.png): a real Hausa document, the rater's own four keys, the label counter. The absence of a machine-translation key is the decision that made slide 6 a rule instead of a model: the raters were never asked the question, so a classifier trained on their labels cannot learn it.</aside>
+</section>
+
+<!-- 11 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">4</span><span>The humans</span></div>
+  <h2>On the test set the three raters agreed on 80.7 %; across all accounts, 61 %.</h2>
+  <div class="stage">
+    <table class="st" style="width:100%">
+      <tr><th style="width:40%">Measurement</th><th class="r" style="width:22%">Value</th><th style="width:38%">What it covers</th></tr>
+      <tr><td>keep vs drop, trained raters</td><td class="r">80.7%</td><td class="small">the 60 documents per language that all three labelled</td></tr>
+      <tr><td>keep vs drop, every account</td><td class="r">61.0% · &#954; 0.22</td><td class="small">every pair of labels on the same document, 42 accounts</td></tr>
+      <tr><td>four keys, every account</td><td class="r">47.9% · &#954; 0.13</td><td class="small">the same pairs, before the keys are collapsed</td></tr>
+      <tr><td>one Yorùbá account</td><td class="r">1,005 labels · 2.1% keep</td><td class="small">against 52.1% for the other Yorùbá accounts</td></tr>
+    </table>
+    <p class="lead" style="margin-top:34px">The gold test set is 180 documents labelled by majority; 129 of them are unanimous.</p>
+  </div>
+  <div class="cite">&#167;4, paper (80.7%); results/official/audit.md (the rest).</div>
+</div>
+<aside class="notes">Two measurements, and they are not in conflict: 80.7% is the three trained raters on the 60-document overlap per language, the number the paper reports; 61.0% and kappa 0.22 are every pair of labels in the raw snapshot, volunteers and all, which is what our own audit found. Most of the gap is one account filing a Hausa navigation dump under "bad quality" and another under "not language", which is the same decision for the filter. The 2.1% account is one Yorùbá rater with 1,005 labels; the paper reports the number rather than dropping the labels after the fact.</aside>
+</section>
+
+<!-- 12 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">4</span><span>The humans</span></div>
+  <h2>A small encoder learns their decision, and removes 30 % of Hausa, 42 % of Yorùbá.</h2>
+  <div class="stage">
+    <div class="two" style="align-items:start">
+      <div>
+        <table class="st">
+          <tr><th>Classifier</th><th></th></tr>
+          <tr><td>base model</td><td class="r">AfroXLMR-base</td></tr>
+          <tr><td>training documents</td><td class="r">1,901</td></tr>
+          <tr><td>distinct hosts</td><td class="r">771</td></tr>
+          <tr><td>agreement on 180 gold</td><td class="r">81.1%</td></tr>
+          <tr><td>keep everything</td><td class="r">61.7%</td></tr>
+          <tr><td>precision / recall</td><td class="r">76.9 / 99.1</td></tr>
+        </table>
+      </div>
+      <div>
+        <table class="st">
+          <tr><th>Language</th><th class="r">Agreement</th><th class="r">Tokens it drops</th></tr>
+          <tr><td>Hausa</td><td class="r">86.7%</td><td class="r">30.3%</td></tr>
+          <tr><td>Igbo</td><td class="r">65.0%</td><td class="r">22.6%</td></tr>
+          <tr><td>Yorùbá</td><td class="r">91.7%</td><td class="r">42.0%</td></tr>
+        </table>
+        <p class="small" style="margin-top:30px;max-width:20em">Yorùbá keeps 53 of its 60 gold documents, so its precision rests on 7 negatives.</p>
+      </div>
+    </div>
+  </div>
+  <div class="cite">&#167;4, paper; results/official/classifier_test.json.</div>
+</div>
+<aside class="notes">The error is one-sided: it keeps 99.1% of what raters keep and only 76.9% of what it keeps is kept by raters, so its mistakes are documents it lets through. That is the right direction for a filter with 180 gold documents. The Igbo 65.0% is the number to keep in view when the corpus is 15% Igbo.</aside>
+</section>
+
+<!-- 13 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">5</span><span>The test</span></div>
+  <h2>Same model, same tokens, twelve held-out sets, five seeds.</h2>
+  <div class="stage">
+    <div style="display:flex;gap:76px;align-items:flex-start;width:100%">
+      <table class="st" style="width:52%">
+        <tr><th>Recipe</th><th></th></tr>
+        <tr><td>model</td><td class="r">134.1M parameters, 12 layers, context 1,024</td></tr>
+        <tr><td>tokens, six corpora</td><td class="r">290,447,647</td></tr>
+        <tr><td>tokens, classifier test</td><td class="r">237,850,818, same per language</td></tr>
+        <tr><td>epochs</td><td class="r">ten, packed, non-overlapping</td></tr>
+        <tr><td>seeds</td><td class="r">five, per corpus</td></tr>
+        <tr><td>score</td><td class="r">bits per byte, lower is better</td></tr>
+      </table>
+      <div>
+        <table class="st" style="width:100%">
+          <tr><th>Source of the held-out sets</th><th>What it is</th></tr>
+          <tr><td>exam</td><td class="small">AfriMMLU test questions with their choices</td></tr>
+          <tr><td>FLORES</td><td class="small">the FLORES-200 passages Belebele is built on</td></tr>
+          <tr><td>news</td><td class="small">MasakhaNEWS test split, headline and text</td></tr>
+          <tr><td>Wikipedia</td><td class="small">random articles from the 2023 dumps, seed 0</td></tr>
+        </table>
+        <p class="cap" style="margin-top:18px">Each in Hausa, Igbo and Yorùbá, at most 500 documents per set.</p>
+      </div>
+    </div>
+  </div>
+  <div class="cite">&#167;&#167;5&#8211;6 and Table D.1, paper; corpus/pretrain.py, corpus/heldout.py.</div>
+</div>
+<aside class="notes">Why bits per byte and not task accuracy: it needs no head, no fine-tuning and no per-language task, so it is the same quantity for Hausa and Yorùbá. Why ten epochs: at one epoch the classifier is ahead, and the ten-epoch run tests what survives. Likely hostile question: "bpb on exam questions is odd" — the exam documents are scored as text, we do not measure accuracy.</aside>
+</section>
+
+<!-- 14 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">5</span><span>The test</span></div>
+  <h2>The classifier is 0.023 ahead after one epoch and 0.005 ahead after ten.</h2>
+  <div class="stage">
+    <div class="figure" style="width:1060px"><img src="assets/fig/cls-vs-random.png" alt="held-out bits per byte, classifier selection against a random sample, one and ten epochs"></div>
+  </div>
+  <div class="cite">Figure C.2 and Table 2, paper; results/official/M5_larry_vs_M3_random.md.</div>
+</div>
+<aside class="notes">Numbers: 1 epoch 1.4359 against 1.4586, 9 sets won, 0 lost, 3 cannot tell. 10 epochs 1.3619 against 1.3666, 5 won, 3 lost, 4 cannot tell. "Cannot tell" means the every-seed rule fails. Say it plainly: at 1,901 training documents the selection is a real but small signal, and ten epochs of a 134M model erase most of it.</aside>
+</section>
+
+<!-- 15 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">5</span><span>The test</span></div>
+  <h2>Deduplicating across snapshots is worth twenty times the classifier.</h2>
+  <div class="stage">
+    <div class="figure" style="width:1290px"><img src="assets/fig/dedup-bars.png" alt="bits per byte saved by across-snapshot deduplication, per held-out set"></div>
+  </div>
+  <div class="cite">Figure 2, paper; results/curves_pretrain/V{1,2,3}{o,d}_*.</div>
+</div>
+<aside class="notes">Ten epochs, 12-set mean: no dedup 1.3927, within a snapshot 1.3880, across snapshots 1.2871, three seeds each. Every seed of across beats every seed of both others; within beats none by 0.005 on every seed. Savings are largest on the Yorùbá sets, because Yorùbá is the language with the most text repeated across snapshots. This is the strongest single effect in the paper.</aside>
+</section>
+
+<!-- 16 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">5</span><span>The test</span></div>
+  <h2>At equal tokens, ours has the lowest mean, and the other four are 0.14 behind.</h2>
+  <div class="stage">
+    <div style="display:flex;gap:56px;align-items:center;width:100%">
+      <div class="figure" style="width:980px;flex:0 0 auto"><img src="assets/fig/six-corpora.png" alt="curves: held-out bits per byte over training, six corpora, ten epochs"></div>
+      <div>
+        <p class="lead" style="max-width:15em">0.008 ahead of WURA.</p>
+        <p class="lead" style="max-width:15em;margin-top:22px">0.14 to 0.16 ahead of the other four.</p>
+        <p class="small" style="margin-top:26px;max-width:16em">Five seeds per corpus; the bands are one standard deviation.</p>
+      </div>
+    </div>
+  </div>
+  <div class="cite">Table 3 and Figure C.1, paper; 12-set mean, final step.</div>
+</div>
+<aside class="notes">The gap to WURA is 0.008 and must not be called decisive; the gap to the other four is 0.14. The ordering among the last three does not matter, all three are about 0.14 behind. FineWeb-2 being that far behind is the surprise, and it holds the martech.zone and androidsis text from slide 4.</aside>
+</section>
+
+<!-- 17 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">5</span><span>The test</span></div>
+  <h2>Against WURA we win eight sets, lose three, and cannot tell on one.</h2>
+  <div class="stage">
+    <table class="st" style="width:100%">
+      <tr><th>Held-out set where we do not win</th><th class="r">NaijaWeb</th><th class="r">WURA</th><th class="r">Gap</th><th>Verdict</th></tr>
+      <tr><td>news_hau</td><td class="r">0.9435</td><td class="r">0.9417</td><td class="r">&#8722;0.002</td><td class="small">cannot tell</td></tr>
+      <tr><td>news_ibo</td><td class="r">1.1468</td><td class="r">1.0860</td><td class="r">&#8722;0.061</td><td class="small">loss</td></tr>
+      <tr><td>news_yor</td><td class="r">1.1508</td><td class="r">1.0830</td><td class="r">&#8722;0.068</td><td class="small">loss</td></tr>
+      <tr><td>wiki_yor</td><td class="r">1.3474</td><td class="r">1.2679</td><td class="r">&#8722;0.080</td><td class="small">loss</td></tr>
+    </table>
+    <p class="lead" style="margin-top:34px;max-width:38em">The other eight are wins, by 0.009 to 0.099; without the Wikipedia sets, 1.328 against 1.340.</p>
+    <p class="small" style="margin-top:20px;max-width:44em">WURA re-crawled the Nigerian news sites itself. Our news text comes from Common Crawl.</p>
+  </div>
+  <div class="cite">Tables 2 and B.1, paper; results/official/C1&#8230;.md, ten epochs, final step.</div>
+</div>
+<aside class="notes">This is the slide a hostile reader asks for, so it is here before they ask. The three losses are the Nigerian-news sets (WURA's own re-crawl is the better source there) plus Yorùbá Wikipedia, a known weakness of our Yorùbá slice. Aggregate advantage: 0.008 bpb over WURA, 0.012 without the Wikipedia sets.</aside>
+</section>
+
+<!-- 18 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">5</span><span>The test</span></div>
+  <h2>Three numbers, and only one of them is the classifier.</h2>
+  <div class="stage top" style="margin-top:20px">
+    <div class="statrow" style="width:100%">
+      <div class="stat"><div class="n">29.5%</div><div class="l">of the pages the language ID kept are translated copies, removed by two URL rules</div></div>
+      <div class="stat"><div class="n">0.106</div><div class="l">bits per byte from deduplicating across snapshots</div></div>
+      <div class="stat"><div class="n">0.005</div><div class="l">bits per byte from selecting with the classifier</div></div>
+    </div>
+    <p class="lead" style="margin-top:60px;max-width:40em">The editorial work is in the rules. The classifier is the most expensive part of the pipeline and buys the least.</p>
+  </div>
+  <div class="cite">Slides 6, 14, 15; all figures from results/official/.</div>
+</div>
+<aside class="notes">Say the sentence as written, then stop. If the room is quiet, add: this is why the paper spends four pages on construction and one on the classifier.</aside>
+</section>
+
+<!-- 19 ─────────────────────────────────────────────────────────── -->
+<section>
+<div class="wrap">
+  <div class="head"><span class="seg">6</span><span>Limits</span></div>
+  <h2>What this does not show.</h2>
+  <div class="stage top">
+    <ul class="plain">
+      <li>One model size, one measure, no downstream task.</li>
+      <li>180 gold documents, 129 of them unanimous.</li>
+      <li>Seven Yorùbá negatives carry its precision.</li>
+      <li>Igbo is 53.3 % Wikipedia; its slice is thin elsewhere.</li>
+      <li>The overlap sample is two Hausa hosts.</li>
+      <li>634 hosts checked by hand; the list does not travel.</li>
+      <li>Machine translation is caught by URL only, so some passes.</li>
+    </ul>
+  </div>
+  <div class="cite">&#167;7, paper.</div>
+</div>
+<aside class="notes">Say them fast, without apology. The last one is the generalisation problem: the method is not automatic. What travels is the measurement (count the translated copies), not the host list.</aside>
+</section>
+
+<!-- 20 ─────────────────────────────────────────────────────────── -->
+<section class="dark">
+<div class="wrap">
+  <div class="head"><span class="seg">6</span><span>Close</span></div>
+  <div class="stage">
+    <p class="lead" style="font-size:40px;line-height:1.28;max-width:23em">A corpus is an editorial decision about which pages count as the language, and the decision moves the loss.</p>
+    <p class="small" style="margin-top:44px;max-width:34em">856,317 documents, 527.4M tokens, three languages. Corpus and classifier released on acceptance.</p>
+    <p class="mono" style="margin-top:26px;color:#A8A294">ruggero.lazzaroni@uni-graz.at</p>
+  </div>
+</div>
+<aside class="notes">Answer the question parked at slide 3: which corpus would you train on? Not the biggest one. Close with the number that cost the least to get and the most to buy: 0.106 bpb from deduplication.</aside>
+</section>
+
+</div></div>
+<script src="vendor/reveal/reveal.js"></script>
+<script>
+// folio, numbered from the DOM so it cannot drift from the slide order
+document.querySelectorAll('.slides > section').forEach((s, i) => {
+  const w = s.querySelector('.wrap');
+  if (!w || w.querySelector('.folio')) return;
+  const f = document.createElement('div');
+  f.className = 'folio';
+  f.textContent = String(i + 1).padStart(2, '0');
+  w.appendChild(f);
+});
+Reveal.initialize({
+  width:1600, height:900, margin:0, center:false, transition:'none',
+  controls:false, progress:false, slideNumber:false, hash:true,
+  pdfSeparateFragments:false, overview:false
+});
+</script>
+</body>
+</html>

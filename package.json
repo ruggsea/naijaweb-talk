@@ -1,0 +1,8 @@
+{
+  "name": "naijaweb-talk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "NaijaWeb talk deck (reveal.js)",
+  "dependencies": { "puppeteer-core": "^23.11.1" }
+}
