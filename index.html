@@ -441,9 +441,9 @@ document.querySelectorAll('.slides > section').forEach((s, i) => {
     band(x0+4,y0,h,xSink,y0,h*0.96,GREY,frag,1);
     const g=grp(frag);
     const cy=y0+h/2;
-    el('line',{x1:xSink+1,y1:cy+7,x2:xSink+15,y2:cy+7,stroke:'#9A9A93','stroke-width':1},g);
-    label(g,xSink+20,cy-1,text,sans,13,'#3D3D2A');
-    label(g,xSink+20,cy+16,'−'+num(value),mono,13);
+    el('line',{x1:xSink+1,y1:cy,x2:xSink+15,y2:cy,stroke:'#9A9A93','stroke-width':1},g);
+    label(g,xSink+20,cy+5,text,sans,13,'#3D3D2A');
+    label(g,xSink+20,cy+22,'−'+num(value),mono,13);
     return g;
   }
 
@@ -466,17 +466,19 @@ document.querySelectorAll('.slides > section').forEach((s, i) => {
     const h=Math.max(fw2*PX,7), y0=TOP+kept2*PX+(kept1-kept2)*PX+40;
     band(820,y0,h,X[3]-4,TOP+kept2*PX,h,MAGENTA,2,0.55);
     const g=el('g',{class:'node fragment','data-fragment-index':1});
-    el('line',{x1:812,y1:y0+h/2+7,x2:820,y2:y0+h/2+7,stroke:'#9A9A93','stroke-width':1},g);
-    label(g,806,y0+h/2-1,'FineWeb-2, not in our pool',sans,13,'#3D3D2A','end');
-    label(g,806,y0+h/2+16,'336,298',mono,13,null,'end');
+    const cy=y0+h/2;
+    el('line',{x1:812,y1:cy,x2:820,y2:cy,stroke:'#9A9A93','stroke-width':1},g);
+    label(g,806,cy+5,'FineWeb-2, not in our pool',sans,13,'#3D3D2A','end');
+    label(g,806,cy+22,'336,298',mono,13,null,'end');
   }
   {
     const y0=TOP+kept2*PX+(kept1-kept2)*PX+132;
     band(820,y0,5,X[3]-4,TOP+kept2*PX+fw2*PX,5,GOLD,2);
     const g=el('g',{class:'node fragment','data-fragment-index':1});
-    el('line',{x1:812,y1:y0+9,x2:820,y2:y0+9,stroke:'#9A9A93','stroke-width':1},g);
-    label(g,806,y0+1,'re-crawl, 133 sites',sans,13,'#3D3D2A','end');
-    label(g,806,y0+18,'58,628',mono,13,null,'end');
+    const cy=y0+2;
+    el('line',{x1:812,y1:cy,x2:820,y2:cy,stroke:'#9A9A93','stroke-width':1},g);
+    label(g,806,cy+5,'re-crawl, 133 sites',sans,13,'#3D3D2A','end');
+    label(g,806,cy+22,'58,628',mono,13,null,'end');
   }
   stage(X[3],kept3,1,'+ re-crawl, + FineWeb-2','1,055,910',null);
 
@@ -486,9 +488,9 @@ document.querySelectorAll('.slides > section').forEach((s, i) => {
     const y0=TOP+kept4*PX, h=(kept3-kept4)*PX, sink=1082, cy=y0+h/2;
     band(X[3]+BW+4,y0,h,sink,y0,h*0.96,GREY,2,1);
     const g=el('g',{class:'node fragment','data-fragment-index':2});
-    el('line',{x1:sink+1,y1:cy+14,x2:sink+15,y2:cy+14,stroke:'#9A9A93','stroke-width':1},g);
-    label(g,sink+20,cy+10,'classifier',sans,13,'#3D3D2A');
-    label(g,sink+20,cy+27,'−'+num(kept3-kept4),mono,13);
+    el('line',{x1:sink+1,y1:cy,x2:sink+15,y2:cy,stroke:'#9A9A93','stroke-width':1},g);
+    label(g,sink+20,cy+5,'classifier',sans,13,'#3D3D2A');
+    label(g,sink+20,cy+22,'−'+num(kept3-kept4),mono,13);
   }
   stage(X[4],kept4,2,'p > 0.5','856,317','527.4M tokens','end');
 })();
