@@ -18,11 +18,16 @@ figure, the sentence that supports it is quoted with its file.
   two rows above.
 - **Duplicates: 37,819 within a snapshot, 754,958 across snapshots, 660,984 unique.**
   `paper/gen/tab_funnel.tex`. The paper's own figure shows the sum as −792,777.
-- **5,226 labels on 2,892 documents, 42 annotators.** FACTS.md §9; `results/official/audit.md`.
+- **5,226 labels on 2,892 documents across 42 accounts.** FACTS.md §9; `results/official/audit.md`.
+  This is the raw snapshot, volunteers included. The paper counts **three paid annotators per
+  language** and reports only the 1,901 training documents and the 180 gold documents; the 10-minute
+  deck uses the paper's framing and drops the 42-account numbers to a note.
 - **Agreement 61.0 %, κ 0.22 (all pairs); 47.9 %, κ 0.13 (four keys).**
   `results/official/audit.md`, row "all".
-- **80.2 % binary among trained raters on the overlap set.** FACTS.md §9 (trained-annotations
-  card); "measured on the 60-per-language overlap set".
+- **80.7 % keep vs drop among the three trained raters**, on the 60 documents per language that all
+  three labelled. Paper §4, verbatim. (FACTS.md §9 and the trained-annotations card say 80.2 % for
+  the same set; the paper, which is what the slide quotes, says 80.7 %. Worth reconciling before
+  the camera-ready.)
 - **One Yorùbá rater: 1,005 labels at 2.1 % keep, others 52.1 %.** `\AuditTopAnnLabels`,
   `\AuditTopAnnKeep`, `\AuditOtherYorKeep`.
 - **180 gold documents, 41 hosts, 129 unanimous.** FACTS.md §§8–9; README.md table.
@@ -45,8 +50,12 @@ figure, the sentence that supports it is quoted with its file.
 - **Top sites of FineWeb-2 and HPLT with shares.** `results/official/corpus_profile.md`, rows
   C3_fw2 (ibo, yor) and C5_hplt (yor).
 - **634 hosts with the translated-path pattern, 33 kept by hand.** `\MTPathHosts`,
-  `\MTPathHostsKept`; FACTS.md §2.
-- **Igbo 53.3 % ig.wikipedia.org.** `\RecipeIgWikiPct`; README.md.
+  `\MTPathHostsKept`, generated from `scripts/path_mt_hosts.tsv`. The paper says only "a manually
+  screened keep list", so the slide cites the file.
+- **Igbo 53.3 % ig.wikipedia.org.** Table A.3 of the paper (`\RecipeIgWikiPct`); README.md. Three
+  different numbers exist and none is wrong: 53.3 % of released Igbo tokens are ig.wikipedia.org
+  (Table A.3), 53.7 % of released Igbo tokens are any Wikipedia (Table A.4), 53.9 % of the Igbo in
+  the 290.4M training set is ig.wikipedia.org (§7).
 - **237.5 million people.** World Bank SP.POP.TOTL, Nigeria, 2025 = 237,527,782, typed by hand in
   `paper/main.tex` (`\NigeriaPopM`), read 2026-10-01.
 
@@ -65,3 +74,6 @@ figure, the sentence that supports it is quoted with its file.
   nothing honest to quote. `ig.martech.zone` did not resolve.
 - It does not give per-language speaker counts. The paper says "tens of millions"; no figure was
   available in the repository to check.
+- The 10-minute deck does not use the 42-account agreement numbers (61.0 %, κ 0.22), the 1,005-label
+  Yorùbá account, or the top-site lists, all of which come from our own files rather than the paper.
+  They are in `full-talk.html` with their file citations.

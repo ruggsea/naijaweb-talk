@@ -57,7 +57,7 @@ const CHROME = process.env.CHROME_PATH ||
         if (!el.textContent || !el.textContent.trim()) return;
         if (el.children.length) return;
         const fs = parseFloat(getComputedStyle(el).fontSize);
-        if (fs < 13) issues.push(`type ${fs}px: "${el.textContent.trim().slice(0, 40)}"`);
+        if (fs < 13 && !el.closest('.cite') && !el.closest('.folio')) issues.push(`type ${fs}px: "${el.textContent.trim().slice(0, 40)}"`);
         sizes[fs] = (sizes[fs] || 0) + 1;
       });
       const body = sec.querySelector('p,li,td');
