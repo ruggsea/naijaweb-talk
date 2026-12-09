@@ -25,7 +25,7 @@
 html,body{background:var(--surface)}
 .reveal{font-family:var(--body);color:var(--ink)}
 .reveal .slides{text-align:left}
-.reveal .slides>section{padding:0;overflow:hidden;background:var(--surface)}
+.reveal .slides>section{width:100%;height:100%;padding:0;overflow:hidden;background:var(--surface)}
 .wrap{position:relative;height:100%;display:flex;flex-direction:column;padding:52px 72px 56px}
 
 /* numbered section label: italic-serif number, magenta square, display sans word */
@@ -51,8 +51,7 @@ html,body{background:var(--surface)}
   text-transform:uppercase;color:var(--blue)}
 
 /* stage */
-.stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch}
-.stage.top{justify-content:flex-start}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding-top:18px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-content:start}
 
 /* apparatus */
@@ -71,9 +70,10 @@ table.st{width:100%;border-collapse:collapse}
 table.st th{font-family:var(--mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;
   color:var(--ink-3);text-align:left;padding:0 16px 10px 0;border-bottom:1px solid var(--ink);font-weight:400}
 table.st th.r,table.st td.r{text-align:right}
-table.st td{font-size:21px;padding:12px 16px 12px 0;border-bottom:1px solid var(--line-soft);
+table.st td{font-size:26px;padding:20px 16px 20px 0;border-bottom:1px solid var(--line-soft);
   color:var(--ink-2);vertical-align:baseline}
 table.st td+td,table.st th+th{padding-left:22px}
+.stage.tight table.st td{font-size:21px;padding:11px 14px 11px 0}
 table.st td.r{font-variant-numeric:tabular-nums}
 table.st tr.ours td{color:var(--ink)}
 table.st tr.ours td:first-child{font-weight:600}
@@ -82,9 +82,9 @@ table.st tr.total td{border-top:1px solid var(--ink);border-bottom:none;color:va
 
 /* lists */
 ul.plain{list-style:none;padding:0;margin:0}
-ul.plain li{font-size:22px;line-height:1.4;padding-left:24px;position:relative;margin-bottom:18px}
+ul.plain li{font-size:28px;line-height:1.4;padding-left:28px;position:relative;margin-bottom:32px}
 ul.plain li::before{content:'';position:absolute;left:0;top:.55em;width:10px;height:10px;background:var(--line)}
-ul.sites{list-style:none;padding:0;margin:0;font-family:var(--mono);font-size:16px;line-height:1.95;color:var(--ink)}
+ul.sites{list-style:none;padding:0;margin:0;font-family:var(--mono);font-size:21px;line-height:2.0;color:var(--ink)}
 ul.sites li{margin:0;padding:0}
 ul.sites .pct{color:var(--ink-3);margin-left:12px}
 
@@ -101,11 +101,18 @@ section.on-blue .emph{color:var(--magenta)}
 .reveal .controls,.reveal .progress,.reveal .slide-number{display:none}
 
 /* the funnel builds left to right, one stage per click */
-.flow{position:relative;margin:0;width:1180px;height:445px}
-.flow .slice{position:absolute;top:0;height:445px;
-  background-image:url('assets/fig/pipeline.png');background-repeat:no-repeat;
-  opacity:0;transform:translateY(10px)}
-.flow .slice.visible{opacity:1;transform:none;transition:opacity .35s ease-out,transform .35s ease-out}
+/* the sankey: bands clip open as their stage arrives */
+#sankey svg{display:block;width:100%;height:auto;overflow:visible}
+#sankey .band{clip-path:inset(0 100% 0 0);transition:clip-path .55s cubic-bezier(.2,.7,.2,1)}
+#sankey .band.visible{clip-path:inset(0 0 0 0)}
+#sankey .node{opacity:0;transition:opacity .3s ease-out}
+#sankey .node.visible{opacity:1}
+#sankey text{font-family:var(--body);fill:var(--ink)}
+#sankey .mono{font-family:var(--mono)}
+#sankey .stage-name{font-family:var(--display);font-weight:600;font-size:15px;fill:var(--ink-2)}
+#sankey .val{font-family:var(--mono);font-size:15px;fill:var(--ink)}
+#sankey .small{font-family:var(--body);font-size:13px;fill:var(--ink-3)}
+@media print{#sankey .band{clip-path:none!important}#sankey .node{opacity:1!important}}
 
 @media print{
   .reveal .pdf-page{overflow:hidden}
@@ -126,7 +133,7 @@ section.on-blue .emph{color:var(--magenta)}
       <div style="font-family:var(--display);font-size:15px;line-height:1.4;color:#fff">Complex Social &amp; Computational Systems<br><span style="color:#CFCFFF">University of Graz</span></div>
     </div>
   </div>
-  <div class="stage">
+  <div class="stage" style="justify-content:center;padding-top:70px">
     <h1>NaijaWeb: <span class="emph">web text</span> for Hausa, Igbo and Yorùbá.</h1>
     <p class="lead" style="margin-top:36px;max-width:24em">527.4M tokens, with translated copies of foreign pages removed.</p>
     <p class="small" style="margin-top:26px">Ruggero Lazzaroni, Olaniyi Moluga, Jana Lasser · 10 December 2026</p>
@@ -154,7 +161,7 @@ section.on-blue .emph{color:var(--magenta)}
       <tr class="dim"><td>MADLAD-400, clean</td><td class="r">292.4</td><td class="r">—</td></tr>
       <tr class="dim"><td>WURA</td><td class="r">290.4</td><td class="r">2,058</td></tr>
     </table>
-    <p class="cap">Same tokenizer, same deduplication for all six.</p>
+    <p class="cap" style="max-width:40em">Same tokenizer, same deduplication for all six. At equal tokens the difference in loss has to come from the text.</p>
   </div>
   <div class="cite">Table 1 and Table 3, paper.</div>
 </div>
@@ -165,7 +172,7 @@ section.on-blue .emph{color:var(--magenta)}
 <section>
 <div class="wrap">
   <div class="seclabel"><span class="num">02</span><span class="title">Contents</span></div>
-  <h2>The top Igbo and Yorùbá sites in FineWeb-2 and HPLT are translated gadget blogs.</h2>
+  <h2>The top Igbo and Yorùbá sites in <span style="white-space:nowrap">FineWeb-2</span> and HPLT are translated gadget blogs.</h2>
   <div class="stage">
     <div class="two">
       <div>
@@ -228,18 +235,12 @@ section.on-blue .emph{color:var(--magenta)}
   <div class="seclabel"><span class="num">03</span><span class="title">Corpus</span></div>
   <h2>4,099,520 pages become 856,317 documents and 527.4M tokens.</h2>
   <div class="stage">
-    <div class="flow" aria-label="funnel: 4,099,520 pages, 1,453,761 after filters, 660,984 after deduplication, 856,317 released">
-      <div class="slice fragment" data-fragment-index="0" style="left:0;width:212px;background-position:-0px 0"></div>
-      <div class="slice fragment" data-fragment-index="1" style="left:211px;width:212px;background-position:-211px 0"></div>
-      <div class="slice fragment" data-fragment-index="2" style="left:422px;width:238px;background-position:-422px 0"></div>
-      <div class="slice fragment" data-fragment-index="3" style="left:659px;width:224px;background-position:-659px 0"></div>
-      <div class="slice fragment" data-fragment-index="4" style="left:882px;width:298px;background-position:-882px 0"></div>
-    </div>
-    <p class="cap">4,258 sites: 67.7 % Common Crawl, 4.1 % re-crawl, 28.2 % FineWeb-2.</p>
+    <div id="sankey" style="width:100%"></div>
+    <p class="cap" style="margin-top:2px;max-width:60em">Release: 4,258 sites, 67.7 % Common Crawl, 4.1 % re-crawl, 28.2 % FineWeb-2. Bar height is documents at that stage.</p>
   </div>
-  <div class="cite">Figure 1 and Table A.3, paper.</div>
+  <div class="cite">Numbers from Table A.1, paper; drawn here, not a crop of Figure 1. The six rule counts are on slide 4.</div>
 </div>
-<aside class="notes">1 minute. Four clicks build the funnel left to right: pages, then the rules, then deduplication, then re-crawl and FineWeb-2 folding back in, then the classifier leaving 856,317. Say each stage as its slice lands. Hausa is three quarters of the tokens. Private until the paper is accepted; the classifier ships with it.</aside>
+<aside class="notes">1 minute. Four clicks: pages, then the rules, then deduplication, then re-crawl and FineWeb-2 folding in, then the classifier. Say each stage as its band lands: 4.1M pages, 1.45M after the rules, 661k unique, 1.06M with the two extra sources, 856k after the classifier.</aside>
 </section>
 
 <!-- 6 -->
@@ -247,11 +248,11 @@ section.on-blue .emph{color:var(--magenta)}
 <div class="wrap">
   <div class="seclabel"><span class="num">04</span><span class="title">Humans</span></div>
   <h2>Four keys, none of them for machine translation.</h2>
-  <div class="stage">
-    <div style="display:flex;gap:56px;align-items:flex-start;width:100%">
-      <div style="width:520px;flex:0 0 auto">
+  <div class="stage tight">
+    <div style="display:flex;gap:74px;align-items:flex-start;width:100%">
+      <div style="width:520px;flex:0 0 auto;display:flex;flex-direction:column">
         <div class="figure"><img src="assets/fig/annotator.png" alt="the annotation tool showing one Hausa document"></div>
-        <p class="cap" style="margin-top:14px">The tool, on a real Hausa page.</p>
+        <p class="cap" style="margin-top:auto;padding-top:16px">The tool, on a real Hausa page.</p>
       </div>
       <div>
         <table class="st">
@@ -282,7 +283,7 @@ section.on-blue .emph{color:var(--magenta)}
   <div class="seclabel"><span class="num">05</span><span class="title">Test</span></div>
   <h2>Equal tokens, ten epochs: 1.3018 against WURA’s 1.3097.</h2>
   <div class="stage">
-    <div style="display:flex;gap:52px;align-items:center;width:100%">
+    <div style="display:flex;gap:52px;align-items:flex-start;width:100%">
       <div class="figure" style="width:900px;flex:0 0 auto"><img src="assets/fig/six-corpora.png" alt="curves: held-out bits per byte over training, six corpora, ten epochs"></div>
       <div>
         <p class="lead" style="max-width:14em">0.14 to 0.16 lower than the other four.</p>
@@ -302,16 +303,36 @@ section.on-blue .emph{color:var(--magenta)}
   <div class="seclabel"><span class="num">05</span><span class="title">Test</span></div>
   <h2>Deduplication gains 0.106 bits per byte; the classifier gains 0.005.</h2>
   <div class="stage">
-    <table class="st">
-      <tr><th>Step</th><th class="r">Effect</th><th>Measured</th></tr>
-      <tr><td>machine-translation rules</td><td class="r">29.5%</td><td class="small">of the pages the language ID kept</td></tr>
-      <tr><td>deduplication across snapshots</td><td class="r">0.106</td><td class="small">bits per byte, against no deduplication, ten epochs</td></tr>
-      <tr><td>classifier selection</td><td class="r">0.005</td><td class="small">bits per byte, against a random sample, ten epochs</td></tr>
-    </table>
+    <div style="display:grid;grid-template-columns:390px 700px 120px;gap:38px 28px;align-items:center;margin-top:44px">
+      <div style="font-size:24px">deduplication across snapshots</div>
+      <div style="height:44px;background:var(--surface-2)">
+        <div style="height:44px;width:100%;background:var(--blue)"></div>
+      </div>
+      <div class="mono" style="font-size:22px;text-align:right">0.106</div>
+
+      <div style="font-size:24px">classifier, one epoch</div>
+      <div style="height:44px;background:var(--surface-2)">
+        <div style="height:44px;width:21.4%;background:var(--blue)"></div>
+      </div>
+      <div class="mono" style="font-size:22px;text-align:right">0.023</div>
+
+      <div style="font-size:24px">classifier, ten epochs</div>
+      <div style="height:44px;background:var(--surface-2)">
+        <div style="height:44px;width:4.7%;background:var(--blue)"></div>
+      </div>
+      <div class="mono" style="font-size:22px;text-align:right">0.005</div>
+
+      <div style="font-size:24px">machine-translation rules</div>
+      <div style="height:44px;background:var(--surface-2)">
+        <div style="height:44px;width:100%;background:var(--line)"></div>
+      </div>
+      <div class="mono" style="font-size:22px;text-align:right">29.5%</div>
+    </div>
+    <p class="cap" style="max-width:52em;margin-top:40px">Bits per byte over the 12 held-out sets: deduplication across snapshots against no deduplication, the classifier against a random sample. The last row is the share of pages the two URL rules removed, a different unit.</p>
   </div>
-  <div class="cite">Slide 4; Figure 2; results/official/M5_larry_vs_M3_random.md.</div>
+  <div class="cite">Figure 2 and Table 2, paper; results/official/M5_larry_vs_M3_random.md.</div>
 </div>
-<aside class="notes">1 minute. Three effects in the paper's own units. The classifier is 0.0227 ahead after one epoch (9 sets won, none lost) and 0.0047 after ten (5 won, 3 lost, 4 ties). Deduplication across snapshots beats none on every seed at both one and ten epochs.</aside>
+<aside class="notes">1 minute. Two bars, one scale: deduplication across snapshots is 0.106, the classifier 0.005. The third bar is the share of pages the rules removed, on its own scale. Classifier detail: 0.0227 ahead after one epoch (9 sets won, none lost), 0.0047 after ten (5 won, 3 lost, 4 ties).</aside>
 </section>
 
 <!-- 9 -->
@@ -321,10 +342,12 @@ section.on-blue .emph{color:var(--magenta)}
   <h2>What this does not show.</h2>
   <div class="stage top">
     <ul class="plain">
-      <li>One model, one measure, no downstream task.</li>
-      <li>180 gold documents. Yorùbá is nearly all keep.</li>
+      <li>One model size, one measure, no downstream task.</li>
+      <li>180 gold documents; Yorùbá is nearly all keep.</li>
+      <li>Corpora matched on total tokens only, so bytes per token differ: 3.44 to 4.19.</li>
+      <li>23.5 % of ours is also in FineWeb-2; without it we are 378.5M tokens.</li>
       <li>URL rules only: some machine translation passes.</li>
-      <li>634 hosts, reviewed by hand. The list does not travel.</li>
+      <li>634 hosts, reviewed by hand; the list does not travel.</li>
     </ul>
   </div>
   <div class="cite">§7, paper.</div>
@@ -336,10 +359,10 @@ section.on-blue .emph{color:var(--magenta)}
 <section class="on-blue">
 <div class="wrap">
   <div class="seclabel"><span class="num">06</span><span class="title">Close</span></div>
-  <div class="stage">
+  <div class="stage" style="justify-content:center;padding-top:110px">
     <p class="lead" style="font-size:34px;line-height:1.35;max-width:24em">856,317 documents, 527.4M tokens, 4,258 sites. Corpus and classifier released on acceptance.</p>
-    <p class="mono" style="margin-top:34px;color:#CFCFFF"><span style="display:inline-block;width:100px;color:#9E9EE6">pipeline</span>github.com/ruggsea/naijaweb-release</p>
-    <p class="mono" style="margin-top:6px;color:#CFCFFF"><span style="display:inline-block;width:100px;color:#9E9EE6">dataset</span>idealab-cs2/naijaweb</p>
+    <p class="mono" style="margin-top:34px;color:#CFCFFF"><span style="display:inline-block;width:132px;color:#9E9EE6">pipeline</span>github.com/ruggsea/naijaweb-release</p>
+    <p class="mono" style="margin-top:6px;color:#CFCFFF"><span style="display:inline-block;width:132px;color:#9E9EE6">dataset</span>idealab-cs2/naijaweb</p>
     <p class="mono" style="margin-top:22px;color:#9E9EE6">ruggero.lazzaroni@uni-graz.at</p>
   </div>
   <div style="display:flex;justify-content:space-between;align-items:flex-end">
@@ -364,6 +387,91 @@ document.querySelectorAll('.slides > section').forEach((s, i) => {
   f.textContent = String(i + 1).padStart(2, '0');
   w.appendChild(f);
 });
+
+/* ---- the sankey, built from Table A.1 numbers ---- */
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const W=1330, TOP=62, BOT=438, BW=18;
+  const TOTAL=4099520, PX=(BOT-TOP)/TOTAL;
+  const BLUE='#0000B2', GREY='#CFCFC9', MAGENTA='#F280FF', GOLD='#E8C000';
+  const host=document.getElementById('sankey');
+  if(!host) return;
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox',`0 0 ${W} ${BOT+20}`);
+  svg.setAttribute('role','img');
+  host.appendChild(svg);
+  const t=document.createElementNS(NS,'title');
+  t.textContent='Sankey: 4,099,520 Common Crawl documents become 856,317';
+  svg.appendChild(t);
+
+  function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);
+    for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e;}
+  function label(parent,x,y,str,fam,size,fill,anchor){
+    const e=el('text',{x,y,'font-family':fam,'font-size':size,fill:fill||'#1C1C00'},parent);
+    if(anchor)e.setAttribute('text-anchor',anchor);
+    e.textContent=str;return e;}
+  const mono='JetBrains Mono, monospace', sans='Inter, sans-serif', disp='Space Grotesk, sans-serif';
+
+  function stage(x,v,frag,name,value,tokens,anchor){
+    const g=el('g',{class:'node fragment','data-fragment-index':frag});
+    el('rect',{x,y:TOP,width:BW,height:v*PX,fill:BLUE,rx:1},g);
+    const lx = anchor==='end' ? x+BW : x;
+    label(g,lx,TOP-44,name,disp,15,'#3D3D2A',anchor);
+    label(g,lx,TOP-22,value,mono,16,null,anchor);
+    if(tokens)label(g,lx,TOP-4,tokens,sans,13,'#6B6B58',anchor);
+    return g;
+  }
+  function band(x0,y0,h0,x1,y1,h1,fill,frag,opacity){
+    const g=el('g',{class:'band fragment','data-fragment-index':frag});
+    const dx=(x1-x0)*0.5;
+    const d=`M${x0},${y0} C${x0+dx},${y0} ${x1-dx},${y1} ${x1},${y1}
+             L${x1},${y1+h1} C${x1-dx},${y1+h1} ${x0+dx},${y0+h0} ${x0},${y0+h0} Z`;
+    const p=el('path',{d,fill},g);
+    if(opacity)p.setAttribute('fill-opacity',opacity);
+    return g;
+  }
+  function outflow(x0,y0,h,xSink,text,value,frag){
+    band(x0,y0,h,xSink,y0+2,h,GREY,frag,0.85);
+    const g=el('g',{class:'node fragment','data-fragment-index':frag});
+    const cy=y0+h/2;
+    label(g,xSink+12,cy+1,text,sans,14,'#3D3D2A');
+    label(g,xSink+12,cy+19,value,mono,14);
+    return g;
+  }
+
+  const kept1=1453761, kept2=660984, fw2=336298, rcr=58628, kept3=kept2+fw2+rcr, kept4=856317;
+
+  stage(40,TOTAL,0,'Common Crawl, 30 snapshots','4,099,520','7,459.0M tokens');
+  band(58,TOP,kept1*PX,380,TOP,kept1*PX,BLUE,0,0.35);
+  outflow(58,TOP+kept1*PX,(TOTAL-kept1)*PX,380-104,'removed by the six rules','−2,645,759',1);
+  stage(380,kept1,1,'after the rules','1,453,761','1,354.1M tokens');
+
+  band(398,TOP,kept2*PX,690,TOP,kept2*PX,BLUE,2,0.35);
+  outflow(398,TOP+kept2*PX,(kept1-kept2)*PX,690-104,'duplicates','−792,777',2);
+  stage(690,kept2,2,'unique','660,984','525.0M tokens');
+
+  band(708,TOP,kept2*PX,980,TOP,kept2*PX,BLUE,3,0.35);
+  {
+    const y0=TOP+kept2*PX+(kept1-kept2)*PX+56, h=Math.max(fw2*PX,6);
+    band(800,y0,h,980,TOP+kept2*PX,h,MAGENTA,3,0.62);
+    const g=el('g',{class:'node fragment','data-fragment-index':3});
+    label(g,788,y0+h/2+4,'FineWeb-2, not in our pool',sans,14,'#3D3D2A','end');
+    label(g,788,y0+h/2+22,'336,298',mono,14,null,'end');
+  }
+  {
+    const y0=TOP+kept2*PX+(kept1-kept2)*PX+150, h=Math.max(rcr*PX,4);
+    band(800,y0,h,980,TOP+kept2*PX+fw2*PX,4,GOLD,3);
+    const g=el('g',{class:'node fragment','data-fragment-index':3});
+    label(g,788,y0+h/2+4,'re-crawl, 133 sites',sans,14,'#3D3D2A','end');
+    label(g,788,y0+h/2+22,'58,628',mono,14,null,'end');
+  }
+  stage(980,kept3,3,'+ re-crawl, + FineWeb-2','1,055,910',null);
+
+  band(998,TOP,kept4*PX,1250,TOP,kept4*PX,BLUE,4,0.35);
+  outflow(998,TOP+kept4*PX,(kept3-kept4)*PX,1050,'classifier, duplicates','−199,593',4);
+  stage(1250,kept4,4,'p > 0.5','856,317','527.4M tokens','end');
+})();
+
 Reveal.initialize({
   width:1600, height:900, margin:0, center:false, transition:'none',
   controls:false, progress:false, slideNumber:false, hash:true,
