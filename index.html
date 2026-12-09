@@ -240,7 +240,7 @@ section.on-blue .emph{color:var(--magenta)}
   </div>
   <div class="cite">Numbers from Table A.1, paper; drawn here, not a crop of Figure 1. The six rule counts are on slide 4.</div>
 </div>
-<aside class="notes">[T+5:30] 1 minute. Four clicks: pages, then the rules, then deduplication, then re-crawl and FineWeb-2 folding in, then the classifier. Say each stage as its band lands: 4.1M pages, 1.45M after the rules, 661k unique, 1.06M with the two extra sources, 856k after the classifier.</aside>
+<aside class="notes">[T+5:30] 1 minute. The first stage and its removal are on screen; three clicks finish it: deduplication, then re-crawl and FineWeb-2 folding in, then the classifier. Say each stage as its band lands: 4.1M pages, 1.45M after the rules, 661k unique, 1.06M with the two extra sources, 856k after the classifier.</aside>
 </section>
 
 <!-- 6 -->
@@ -415,11 +415,12 @@ document.querySelectorAll('.slides > section').forEach((s, i) => {
     const e=el('text',{x,y,'font-family':fam,'font-size':size,fill:fill||'#1C1C00'},parent);
     if(anchor)e.setAttribute('text-anchor',anchor);
     e.textContent=str;return e;}
-  const num=v=>v.toLocaleString('en-US').replace(/,/g,',');
+  const num=v=>v.toLocaleString('en-US');
   const mono='JetBrains Mono, monospace', sans='Inter, sans-serif', disp='Space Grotesk, sans-serif';
 
+  function grp(frag){return frag===null?el('g',{}):el('g',{class:'node fragment','data-fragment-index':frag});}
   function stage(x,v,frag,name,value,tokens,anchor){
-    const g=el('g',{class:'node fragment','data-fragment-index':frag});
+    const g=grp(frag);
     el('rect',{x,y:TOP,width:BW,height:v*PX,fill:BLUE,rx:2},g);
     const lx = anchor==='end' ? x+BW : x;
     label(g,lx,TOP-46,name,disp,15,'#3D3D2A',anchor);
@@ -428,7 +429,7 @@ document.querySelectorAll('.slides > section').forEach((s, i) => {
     return g;
   }
   function band(x0,y0,h0,x1,y1,h1,fill,frag,opacity){
-    const g=el('g',{class:'band fragment','data-fragment-index':frag});
+    const g=frag===null?el('g',{}):el('g',{class:'band fragment','data-fragment-index':frag});
     const dx=(x1-x0)*0.5;
     const d=`M${x0},${y0} C${x0+dx},${y0} ${x1-dx},${y1} ${x1},${y1}
              L${x1},${y1+h1} C${x1-dx},${y1+h1} ${x0+dx},${y0+h0} ${x0},${y0+h0} Z`;
@@ -437,70 +438,52 @@ document.querySelectorAll('.slides > section').forEach((s, i) => {
     return g;
   }
   function removed(x0,y0,h,xSink,text,value,frag){
-    band(x0+4,y0,h,xSink,y0,h*0.94,GREY,frag,1);
-    const g=el('g',{class:'node fragment','data-fragment-index':frag});
+    band(x0+4,y0,h,xSink,y0,h*0.96,GREY,frag,1);
+    const g=grp(frag);
     const cy=y0+h/2;
-    label(g,xSink+14,cy+5,text,sans,13,'#3D3D2A');
-    label(g,xSink+14,cy+5+16,'−'+num(value),mono,13);
+    el('line',{x1:xSink+1,y1:cy+7,x2:xSink+15,y2:cy+7,stroke:'#9A9A93','stroke-width':1},g);
+    label(g,xSink+20,cy-1,text,sans,13,'#3D3D2A');
+    label(g,xSink+20,cy+16,'−'+num(value),mono,13);
     return g;
   }
 
   const kept1=1453761, kept2=660984, fw2=336298, rcr=58628, kept3=kept2+fw2+rcr, kept4=856317;
 
-  // stage 1
-  stage(X[0],TOTAL,0,'Common Crawl, 30 snapshots','4,099,520','7,459.0M tokens');
+  // state 0: the first stage and its removal, so the slide is never half drawn
+  stage(X[0],TOTAL,null,'Common Crawl, 30 snapshots','4,099,520','7,459.0M tokens');
+  band(X[0]+BW+4,TOP,kept1*PX,X[1]-4,TOP,kept1*PX,BLUE,null,0.5);
+  removed(X[0]+BW,TOP+kept1*PX,(TOTAL-kept1)*PX,196,'removed by the six rules',2645759,null);
+  stage(X[1],kept1,null,'after the rules','1,453,761','1,354.1M tokens');
 
-  // 1 -> 2, removals as one tapered block with three labelled parts
-  band(X[0]+BW+4,TOP,kept1*PX,X[1]-4,TOP,kept1*PX,BLUE,1,0.5);
-  {
-    const sink=214, y0=TOP+kept1*PX;
-    const parts=[['Wikipedia',227279],['machine translation',1210383],['Gopher, stop words',1208097]];
-    let y=y0;
-    for(const [name,v] of parts){
-      const h=v*PX;
-      band(X[0]+BW+4,y,h,sink,y,h*0.9,GREY,1,1);
-      const g=el('g',{class:'node fragment','data-fragment-index':1});
-      const cy=y+h/2;
-      label(g,sink+14,cy+4,name,sans,13,'#3D3D2A');
-      label(g,sink+14,cy+19,'−'+num(v),mono,13);
-      y+=h;
-    }
-  }
-  stage(X[1],kept1,1,'after the rules','1,453,761','1,354.1M tokens');
+  // state 1: deduplication
+  band(X[1]+BW+4,TOP,kept2*PX,X[2]-4,TOP,kept2*PX,BLUE,0,0.5);
+  removed(X[1]+BW,TOP+kept2*PX,(kept1-kept2)*PX,512,'duplicates',792777,0);
+  stage(X[2],kept2,0,'unique','660,984','525.0M tokens');
 
-  // 2 -> 3
-  band(X[1]+BW+4,TOP,kept2*PX,X[2]-4,TOP,kept2*PX,BLUE,2,0.5);
-  removed(X[1]+BW,TOP+kept2*PX,(kept1-kept2)*PX,520,'duplicates',792777,2);
-  stage(X[2],kept2,2,'unique','660,984','525.0M tokens');
-
-  // 3 -> 4 with the two added sources rising
-  band(X[2]+BW+4,TOP,kept2*PX,X[3]-4,TOP,kept2*PX,BLUE,3,0.5);
+  // state 2: the two added sources
+  band(X[2]+BW+4,TOP,kept2*PX,X[3]-4,TOP,kept2*PX,BLUE,1,0.5);
   {
     const h=Math.max(fw2*PX,7), y0=TOP+kept2*PX+(kept1-kept2)*PX+40;
-    band(820,y0,h,X[3]-4,TOP+kept2*PX,h,MAGENTA,3,0.55);
-    const g=el('g',{class:'node fragment','data-fragment-index':3});
-    label(g,808,y0-12,'FineWeb-2, not in our pool',sans,13,'#3D3D2A','end');
-    label(g,808,y0-12+16,'336,298',mono,13,null,'end');
+    band(820,y0,h,X[3]-4,TOP+kept2*PX,h,MAGENTA,2,0.55);
+    const g=el('g',{class:'node fragment','data-fragment-index':1});
+    el('line',{x1:812,y1:y0+h/2+7,x2:820,y2:y0+h/2+7,stroke:'#9A9A93','stroke-width':1},g);
+    label(g,806,y0+h/2-1,'FineWeb-2, not in our pool',sans,13,'#3D3D2A','end');
+    label(g,806,y0+h/2+16,'336,298',mono,13,null,'end');
   }
   {
     const y0=TOP+kept2*PX+(kept1-kept2)*PX+132;
-    band(820,y0,5,X[3]-4,TOP+kept2*PX+fw2*PX,5,GOLD,3);
-    const g=el('g',{class:'node fragment','data-fragment-index':3});
-    label(g,808,y0-12,'re-crawl, 133 sites',sans,13,'#3D3D2A','end');
-    label(g,808,y0-12+16,'58,628',mono,13,null,'end');
+    band(820,y0,5,X[3]-4,TOP+kept2*PX+fw2*PX,5,GOLD,2);
+    const g=el('g',{class:'node fragment','data-fragment-index':1});
+    el('line',{x1:812,y1:y0+9,x2:820,y2:y0+9,stroke:'#9A9A93','stroke-width':1},g);
+    label(g,806,y0+1,'re-crawl, 133 sites',sans,13,'#3D3D2A','end');
+    label(g,806,y0+18,'58,628',mono,13,null,'end');
   }
-  stage(X[3],kept3,3,'+ re-crawl, + FineWeb-2','1,055,910',null);
+  stage(X[3],kept3,1,'+ re-crawl, + FineWeb-2','1,055,910',null);
 
-  // 4 -> 5
-  band(X[3]+BW+4,TOP,kept4*PX,X[4]-4,TOP,kept4*PX,BLUE,4,0.5);
-  {
-    const h=(kept3-kept4)*PX, y0=TOP+kept4*PX, sink=1104;
-    band(X[3]+BW+4,y0,h,sink,y0,h*0.9,GREY,4,1);
-    const g=el('g',{class:'node fragment','data-fragment-index':4});
-    label(g,sink+14,y0+h/2+4,'classifier, duplicates',sans,13,'#3D3D2A');
-    label(g,sink+14,y0+h/2+19,'−'+num(kept3-kept4),mono,13);
-  }
-  stage(X[4],kept4,4,'p > 0.5','856,317','527.4M tokens','end');
+  // state 3: the classifier
+  band(X[3]+BW+4,TOP,kept4*PX,X[4]-4,TOP,kept4*PX,BLUE,2,0.5);
+  removed(X[3]+BW,TOP+kept4*PX,(kept3-kept4)*PX,1082,'classifier, duplicates',kept3-kept4,2);
+  stage(X[4],kept4,2,'p > 0.5','856,317','527.4M tokens','end');
 })();
 
 Reveal.initialize({
