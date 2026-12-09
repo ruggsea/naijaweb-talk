@@ -37,4 +37,6 @@ JetBrains Mono for numbers, Playfair Display italic for emphasis on blue. The ma
 
 - The date reads 10 December 2026, assumed from "tomorrow" on 9 December.
 - Ten minutes: about a minute a slide. The time budget per slide is in `STORYBOARD.md`.
+- Slide 5 builds on four clicks (the funnel, one stage per click). Press Right five times there,
+  not once. Every other slide is a single step, and the PDF always shows the complete figure.
 - All numbers are from the paper's camera-ready build (corpus v1). v1.2 exists; the paper reports v1.

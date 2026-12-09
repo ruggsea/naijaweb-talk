@@ -25,10 +25,8 @@
 html,body{background:var(--surface)}
 .reveal{font-family:var(--body);color:var(--ink)}
 .reveal .slides{text-align:left}
-.reveal .slides>section{width:1600px;height:900px;padding:0;overflow:hidden;
-  background:var(--surface);position:relative}
-.reveal .slides>section>div.wrap{position:absolute;inset:0}
-.wrap{height:100%;display:flex;flex-direction:column;padding:52px 72px 56px}
+.reveal .slides>section{padding:0;overflow:hidden;background:var(--surface)}
+.wrap{position:relative;height:100%;display:flex;flex-direction:column;padding:52px 72px 56px}
 
 /* numbered section label: italic-serif number, magenta square, display sans word */
 .seclabel{display:inline-flex;flex-direction:column;gap:8px;margin-bottom:26px}
@@ -102,8 +100,16 @@ section.on-blue .emph{color:var(--magenta)}
 
 .reveal .controls,.reveal .progress,.reveal .slide-number{display:none}
 
+/* the funnel builds left to right, one stage per click */
+.flow{position:relative;margin:0;width:1180px;height:445px}
+.flow .slice{position:absolute;top:0;height:445px;
+  background-image:url('assets/fig/pipeline.png');background-repeat:no-repeat;
+  opacity:0;transform:translateY(10px)}
+.flow .slice.visible{opacity:1;transform:none;transition:opacity .35s ease-out,transform .35s ease-out}
+
 @media print{
   .reveal .pdf-page{overflow:hidden}
+  .flow .slice{opacity:1!important;transform:none!important}
   .reveal .pdf-page>section{height:900px!important;max-height:900px;overflow:hidden}
 }
 </style>
@@ -222,12 +228,18 @@ section.on-blue .emph{color:var(--magenta)}
   <div class="seclabel"><span class="num">03</span><span class="title">Corpus</span></div>
   <h2>4,099,520 pages become 856,317 documents and 527.4M tokens.</h2>
   <div class="stage">
-    <div class="figure" style="width:1220px"><img src="assets/fig/pipeline.png" alt="funnel: 4,099,520 pages, 1,453,761 after filters, 660,984 after deduplication, 856,317 released"></div>
+    <div class="flow" aria-label="funnel: 4,099,520 pages, 1,453,761 after filters, 660,984 after deduplication, 856,317 released">
+      <div class="slice fragment" data-fragment-index="0" style="left:0;width:212px;background-position:-0px 0"></div>
+      <div class="slice fragment" data-fragment-index="1" style="left:211px;width:212px;background-position:-211px 0"></div>
+      <div class="slice fragment" data-fragment-index="2" style="left:422px;width:238px;background-position:-422px 0"></div>
+      <div class="slice fragment" data-fragment-index="3" style="left:659px;width:224px;background-position:-659px 0"></div>
+      <div class="slice fragment" data-fragment-index="4" style="left:882px;width:298px;background-position:-882px 0"></div>
+    </div>
     <p class="cap">4,258 sites: 67.7 % Common Crawl, 4.1 % re-crawl, 28.2 % FineWeb-2.</p>
   </div>
   <div class="cite">Figure 1 and Table A.3, paper.</div>
 </div>
-<aside class="notes">1 minute. Left to right in one breath: pages, after the rules, after deduplicating across snapshots, then re-crawl and FineWeb-2 fold back in, the classifier leaves 856,317. Hausa is three quarters of the tokens. Private until the paper is accepted; the classifier ships with it.</aside>
+<aside class="notes">1 minute. Four clicks build the funnel left to right: pages, then the rules, then deduplication, then re-crawl and FineWeb-2 folding back in, then the classifier leaving 856,317. Say each stage as its slice lands. Hausa is three quarters of the tokens. Private until the paper is accepted; the classifier ships with it.</aside>
 </section>
 
 <!-- 6 -->

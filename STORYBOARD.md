@@ -27,7 +27,7 @@ there are.
 | 2 | the five corpora and their sizes: size is not the difference | 1 min |
 | 3 | what their pages are: the translated gadget blogs | 1.5 min |
 | 4 | the two URL rules and 29.5 % | 1 min |
-| 5 | the funnel: 4.1M pages to 856,317 documents | 1 min |
+| 5 | the funnel, built on four clicks: 4.1M pages to 856,317 documents | 1 min |
 | 6 | the codebook, no MT key, the classifier at 81 % | 1.5 min |
 | 7 | equal tokens: lowest mean, and the losses named | 1.5 min |
 | 8 | three numbers: 29.5 %, 0.106, 0.005 | 1 min |
