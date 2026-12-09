@@ -240,7 +240,7 @@ section.on-blue .emph{color:var(--magenta)}
   </div>
   <div class="cite">Numbers from Table A.1, paper; drawn here, not a crop of Figure 1. The six rule counts are on slide 4.</div>
 </div>
-<aside class="notes">[T+5:30] 1 minute. The first stage and its removal are on screen; three clicks finish it: deduplication, then re-crawl and FineWeb-2 folding in, then the classifier. Say each stage as its band lands: 4.1M pages, 1.45M after the rules, 661k unique, 1.06M with the two extra sources, 856k after the classifier.</aside>
+<aside class="notes">[T+5:30] 1 minute. The first stage and its removal are on screen; three clicks finish it: deduplication, then re-crawl and FineWeb-2 folding in, then the classifier. Say each stage as its band lands: 4.1M pages, 1.45M after the rules, 661k unique, 1.06M with the two extra sources, 856k after the classifier. The last grey band is 199,593: 189,819 the classifier drops and 9,774 duplicates or held-out pages.</aside>
 </section>
 
 <!-- 6 -->
@@ -482,7 +482,14 @@ document.querySelectorAll('.slides > section').forEach((s, i) => {
 
   // state 3: the classifier
   band(X[3]+BW+4,TOP,kept4*PX,X[4]-4,TOP,kept4*PX,BLUE,2,0.5);
-  removed(X[3]+BW,TOP+kept4*PX,(kept3-kept4)*PX,1082,'classifier, duplicates',kept3-kept4,2);
+  {
+    const y0=TOP+kept4*PX, h=(kept3-kept4)*PX, sink=1082, cy=y0+h/2;
+    band(X[3]+BW+4,y0,h,sink,y0,h*0.96,GREY,2,1);
+    const g=el('g',{class:'node fragment','data-fragment-index':2});
+    el('line',{x1:sink+1,y1:cy+14,x2:sink+15,y2:cy+14,stroke:'#9A9A93','stroke-width':1},g);
+    label(g,sink+20,cy+10,'classifier',sans,13,'#3D3D2A');
+    label(g,sink+20,cy+27,'−'+num(kept3-kept4),mono,13);
+  }
   stage(X[4],kept4,2,'p > 0.5','856,317','527.4M tokens','end');
 })();
 
